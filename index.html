@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Pelayan Anak Gereja di Jakarta</title>
+  
+  <!-- CSS Library -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
+  
+  <!-- JS Library -->
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f3f4f6; margin: 0; padding: 0; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #0ea5e9; border-radius: 4px; } 
+    
+    .hidden { display: none !important; }
+
+    .page-section { display: none; position: absolute; inset: 0; height: 100%; width: 100%; }
+    .active-section { display: block !important; animation: fadeIn 0.4s ease-in-out; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .config-tag { display: inline-flex; align-items: center; gap: 0.5rem; background: #e0f2fe; color: #0284c7; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem; margin-right: 0.5rem;}
+    .config-tag button:hover { color: #0369a1; }
+
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .app-sidebar {
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @media (min-width: 768px) {
+      .sidebar-collapsed { margin-left: -16rem; } 
+    }
+    @media (min-width: 1024px) {
+      .sidebar-collapsed { margin-left: -18rem; } 
+    }
+    @media (max-width: 767px) {
+      .sidebar-collapsed { transform: translateX(-100%); }
+    }
+  </style>
+</head>
+
+<body class="text-gray-800 antialiased h-screen flex flex-col overflow-hidden bg-gray-50">
+
+  <!-- ================= NAVBAR ================= -->
+  <nav id="navbar" class="bg-lime-500 text-white shadow-sm z-50 hidden border-b-4 border-lime-600 flex-shrink-0 h-16">
+    <div class="w-full mx-auto px-4 sm:px-6 lg:px-8 h-full flex justify-between items-center">
+      <div class="flex-shrink-0 flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="text-white hover:bg-lime-600 p-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lime-300">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+        <i class="fa-solid fa-church text-2xl"></i>
+        <span class="font-bold text-xl tracking-tight hidden sm:block">Portal GA</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span id="nav-user-info" class="text-sm font-medium hidden sm:block"></span>
+        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-md">
+          <i class="fa-solid fa-right-from-bracket mr-2"></i>Keluar
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main class="flex-grow w-full overflow-hidden relative" id="main-wrapper">
+
+    <!-- 1. LOGIN / REGISTER PAGE -->
+    <div id="page-auth" class="page-section active-section overflow-y-auto">
+      <div class="min-h-full flex items-center justify-center p-4 py-10">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100 w-full max-w-md my-auto">
+          
+          <div class="text-center mb-8">
+            <div class="w-16 h-16 bg-gradient-to-tr from-lime-400 to-sky-400 text-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+              <i class="fa-solid fa-children text-3xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-900">Selamat Datang Kak!</h2>
+            <p class="text-gray-500 mt-2 text-sm">Matius 18:5 "Dan barangsiapa menyambut seorang anak seperti ini dalam nama-Ku, ia menyambut Aku."</p>
+          </div>
+
+          <!-- Login Form -->
+          <form id="form-login" onsubmit="handleLogin(event)" class="space-y-5">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><i class="fa-solid fa-user"></i></span>
+                <input type="text" id="log-user" required class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all outline-none">
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><i class="fa-solid fa-lock"></i></span>
+                <input type="password" id="log-pass" required class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all outline-none">
+              </div>
+            </div>
+            <button type="submit" id="btn-login" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-lg flex items-center justify-center gap-2">
+              <span>Masuk</span>
+            </button>
+            <p class="text-center text-sm text-gray-600 mt-4">Belum punya akun? <button type="button" onclick="toggleAuth('register')" class="text-sky-600 font-bold hover:underline bg-transparent border-none p-0 cursor-pointer">Daftar sekarang</button></p>
+          </form>
+
+          <!-- Register Form -->
+          <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+            <div class="grid grid-cols-2 gap-4">
+              
+              <div class="col-span-2 flex flex-col items-center justify-center mb-2">
+                <div class="relative group cursor-pointer" onclick="document.getElementById('reg-foto').click()">
+                  <img id="preview-foto" src="https://ui-avatars.com/api/?name=Foto&background=e0f2fe&color=0284c7" class="w-24 h-24 rounded-full object-cover border-4 border-sky-100 shadow-sm transition-all group-hover:brightness-75" alt="Profile Preview">
+                  <div class="absolute inset-0 bg-black bg-opacity-30 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-camera text-white text-xl"></i>
+                  </div>
+                </div>
+                <p class="text-[11px] text-sky-600 font-bold mt-2 cursor-pointer hover:underline" onclick="document.getElementById('reg-foto').click()">Upload Foto / Wefie</p>
+                <input type="file" id="reg-foto" accept="image/*" class="hidden" onchange="previewImage(event)">
+              </div>
+
+              <div><label class="block text-xs font-medium text-gray-700">Nama Lengkap</label><input type="text" id="reg-nama" required class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-sky-500 outline-none"></div>
+              <div><label class="block text-xs font-medium text-gray-700">Panggilan</label><input type="text" id="reg-panggilan" required class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-sky-500 outline-none"></div>
+              <div><label class="block text-xs font-medium text-gray-700">Gender</label><select id="reg-gender" class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-sky-500 outline-none"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+              <div><label class="block text-xs font-medium text-gray-700">Tgl Lahir</label><input type="date" id="reg-lahir" required class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-sky-500 outline-none"></div>
+              <div><label class="block text-xs font-medium text-gray-700">Kelas SAA</label><select id="reg-kelas-saa" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-kelas-saa focus:ring-sky-500"><option value="">Memuat...</option></select></div>
+              <div><label class="block text-xs font-medium text-gray-700">Tgl Baptis</label><input type="date" id="reg-baptis" class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-sky-500 outline-none"></div>
+              <div><label class="block text-xs font-medium text-gray-700">No HP / WA Aktif</label><input type="tel" id="reg-hp" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-sky-500" placeholder="Contoh: 08..." oninput="this.value = this.value.replace(/[^0-9+]/g, '')"></div>
+              <div><label class="block text-xs font-medium text-gray-700">Hall</label><select id="reg-hall" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-hall focus:ring-sky-500"><option value="">Memuat...</option></select></div>
+              <div><label class="block text-xs font-medium text-gray-700">Status</label><select id="reg-status" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-status focus:ring-sky-500"><option value="">Memuat...</option></select></div>
+              <div class="col-span-2"><label class="block text-xs font-medium text-gray-700">Komunitas</label><select id="reg-komunitas" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-komunitas focus:ring-sky-500"><option value="">Memuat...</option></select></div>
+              <div class="col-span-2"><label class="block text-xs font-medium text-gray-700">Mengikuti SPGK di titik</label><select id="reg-titik-spgk" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-titik-spgk focus:ring-sky-500"><option value="">Memuat...</option></select></div>
+              <div class="col-span-2"><label class="block text-xs font-medium text-gray-700">Status di SPGK</label><select id="reg-status-spgk" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-status-spgk focus:ring-sky-500"><option value="">Memuat...</option></select></div>
+              <div class="col-span-2 border-t border-gray-100 my-1 pt-3"><p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Informasi Akun</p></div>
+              <div class="col-span-2"><label class="block text-xs font-medium text-gray-700">Username</label><input type="text" id="reg-user" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-sky-500"></div>
+              <div class="col-span-2"><label class="block text-xs font-medium text-gray-700">Password</label><input type="password" id="reg-pass" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-sky-500"></div>
+            </div>
+            <button type="submit" id="btn-register" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-lg mt-4 flex items-center justify-center gap-2">
+              Daftar Akun
+            </button>
+            <p class="text-center text-sm text-gray-600 mt-4">Sudah punya akun? <button type="button" onclick="toggleAuth('login')" class="text-sky-600 font-bold hover:underline bg-transparent border-none p-0 cursor-pointer">Kembali ke Login</button></p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. USER/GA DASHBOARD -->
+    <div id="page-user" class="page-section">
+      <div class="flex flex-row w-full h-full">
+        
+        <!-- SIDEBAR KIRI -->
+        <aside class="app-sidebar sidebar-collapsed absolute md:relative z-40 w-64 lg:w-72 bg-white border-r border-gray-200 flex-shrink-0 h-full flex flex-col shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
+          <div class="p-5 flex-grow overflow-y-auto custom-scrollbar flex flex-col gap-3">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 pl-2">Menu Utama</p>
+            
+            <button onclick="switchTab('user', 'tab-materi')" class="tab-btn bg-sky-500 text-white ring-4 ring-sky-200 shadow-md px-5 py-3.5 rounded-2xl font-bold transition-all text-left flex items-center w-full border border-transparent">
+              <i class="fa-solid fa-book-open w-6 text-center mr-3"></i>Pusat Materi
+            </button>
+            
+            <button onclick="switchTab('user', 'tab-jurnal')" class="hidden tab-btn bg-white text-gray-500 hover:bg-sky-50 px-5 py-3.5 rounded-2xl font-bold shadow-sm transition-all text-left flex items-center w-full border border-gray-100">
+              <i class="fa-solid fa-pen-to-square w-6 text-center mr-3"></i>Jurnal Rohani
+            </button>
+            
+            <button onclick="switchTab('user', 'tab-forum')" class="hidden tab-btn bg-white text-gray-500 hover:bg-sky-50 px-5 py-3.5 rounded-2xl font-bold shadow-sm transition-all text-left flex items-center w-full border border-gray-100">
+              <i class="fa-solid fa-comments w-6 text-center mr-3"></i>Saling Suplai
+            </button>
+            
+            <button onclick="switchTab('user', 'tab-spgk')" id="tab-btn-spgk" class="tab-btn bg-white text-gray-500 hover:bg-sky-50 px-5 py-3.5 rounded-2xl font-bold shadow-sm transition-all text-left flex items-center w-full border border-gray-100">
+              <i class="fa-solid fa-graduation-cap w-6 text-center mr-3"></i>SPGK
+            </button>
+          </div>
+        </aside>
+
+        <!-- KONTEN KANAN -->
+        <div class="flex-grow h-full overflow-y-auto p-6 md:p-10 relative bg-gray-50 transition-all duration-300">
+          <div class="max-w-6xl mx-auto w-full">
+
+            <!-- Tab: Pusat Materi -->
+            <div id="tab-materi" class="user-tab block">
+              <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Materi Terbaru</h3>
+                <button onclick="loadMateri(true)" class="text-sky-500 hover:bg-sky-100 p-2 rounded-full transition shadow-sm bg-white border border-gray-100"><i class="fa-solid fa-rotate-right px-2"></i></button>
+              </div>
+              <div id="materi-container" class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start"></div>
+            </div>
+
+            <!-- Tab: Jurnal Rohani -->
+            <div id="tab-jurnal" class="user-tab hidden">
+              <div class="bg-white rounded-2xl shadow-sm p-6 md:p-8 border border-gray-100 max-w-2xl mx-auto">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-4"><i class="fa-solid fa-leaf text-green-500 mr-2"></i>Isi Jurnal Rohani</h3>
+                <form id="form-jurnal" onsubmit="handleJurnal(event)" class="space-y-5">
+                  <div class="flex gap-6 items-center bg-gray-50 p-4 rounded-xl">
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="jr-alkitab" class="w-5 h-5 text-sky-500 rounded focus:ring-sky-500"><span class="font-medium">Baca Alkitab</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="jr-berdoa" class="w-5 h-5 text-sky-500 rounded focus:ring-sky-500"><span class="font-medium">Berdoa</span></label>
+                  </div>
+                  <div><label class="block text-sm font-semibold text-gray-700 mb-1">SPR</label><input type="text" id="jr-spr" class="w-full px-4 py-2 border rounded-lg focus:ring-sky-500 outline-none"></div>
+                  <div><label class="block text-sm font-semibold text-gray-700 mb-1">SAA</label><input type="text" id="jr-saa" class="w-full px-4 py-2 border rounded-lg focus:ring-sky-500 outline-none"></div>
+                  <div><label class="block text-sm font-semibold text-gray-700 mb-1">Menjenguk</label><textarea id="jr-menjenguk" rows="2" class="w-full px-4 py-2 border rounded-lg focus:ring-sky-500 outline-none"></textarea></div>
+                  <button type="submit" id="btn-jurnal" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-xl shadow-md transition-colors">Submit Jurnal</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Tab: Forum -->
+            <div id="tab-forum" class="user-tab hidden">
+              <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                <div class="xl:col-span-1">
+                  <div class="bg-white rounded-2xl shadow-sm p-6 border border-gray-100 sticky top-0">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Bagikan Suplai</h3>
+                    <textarea id="forum-text" rows="4" class="w-full px-4 py-3 border rounded-xl focus:ring-sky-500 outline-none bg-gray-50 resize-none"></textarea>
+                    <button onclick="postForum()" id="btn-forum" class="mt-3 w-full bg-lime-500 hover:bg-lime-600 text-white font-bold py-2.5 rounded-xl shadow transition-colors">Posting</button>
+                  </div>
+                </div>
+                <div class="xl:col-span-2 space-y-4" id="forum-container"></div>
+              </div>
+            </div>
+
+            <!-- Tab SPGK User -->
+            <div id="tab-spgk" class="user-tab hidden">
+              <div id="spgk-view-peserta" class="hidden">
+                 <div class="flex justify-center mb-8">
+                     <div class="bg-gray-200/80 p-1.5 rounded-xl inline-flex gap-1 shadow-inner">
+                        <button onclick="loadSPGKView('Pujian')" id="btn-spgk-pujian" class="w-32 py-2.5 bg-white text-sky-700 font-bold rounded-lg shadow-sm transition-all text-sm">Pujian</button>
+                        <button onclick="loadSPGKView('Cerita')" id="btn-spgk-cerita" class="w-32 py-2.5 text-gray-500 font-semibold rounded-lg hover:text-gray-800 transition-all text-sm">Cerita</button>
+                     </div>
+                 </div>
+                 <div class="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
+                   <div class="xl:col-span-1 space-y-6">
+                     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                       <div class="bg-sky-50/50 border-b border-sky-100 px-5 py-4">
+                           <h3 class="text-base font-bold text-sky-800 flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-sky-500"></i>Upload Tugas <span id="label-spgk-tugas" class="bg-sky-100 text-sky-700 px-2 py-0.5 rounded text-[10px] uppercase tracking-wider ml-1">Pujian</span></h3>
+                       </div>
+                       <div class="p-5">
+                          <label class="block text-xs font-bold text-gray-700 mb-2">Nama Tugas</label>
+                          <select id="spgk-pelajaran-upload" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none mb-4 text-sm dynamic-select-tugas-spgk">
+                              <option value="">Memuat...</option>
+                          </select>
+                          
+                          <input type="file" id="tugas-file-upload" class="hidden" onchange="handleTugasUpload(event)">
+                          <button onclick="openSPGKUpload()" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                             <i class="fa-solid fa-folder-open"></i> Upload File Tugas
+                          </button>
+                       </div>
+                     </div>
+                   </div>
+                   
+                   <div class="xl:col-span-2">
+                     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col min-h-[600px] max-h-[700px]">
+                        <div class="px-6 py-5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                           <div><h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-cloud-arrow-up text-sky-500 mr-2"></i>Riwayat Upload Tugas</h3></div>
+                           <button onclick="fetchSPGK_Uploads()" class="p-2 text-gray-400 hover:text-sky-600 transition bg-white border border-gray-100 rounded-full shadow-sm px-2.5"><i class="fa-solid fa-rotate-right"></i></button>
+                        </div>
+                        <div id="spgk-upload-container" class="flex-grow p-6 overflow-y-auto bg-gray-50/30 space-y-4 custom-scrollbar"></div>
+                     </div>
+                   </div>
+                 </div>
+              </div>
+
+              <div id="spgk-view-pembina" class="hidden">
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
+                  <div class="xl:col-span-1">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                      <div class="bg-sky-50/50 border-b border-sky-100 px-5 py-4"><h3 class="text-base font-bold text-sky-800 flex items-center gap-2"><i class="fa-solid fa-clipboard-list text-sky-500"></i>Pemberian Tugas</h3></div>
+                      <form onsubmit="handleInputTugasSPGK(event)" class="p-5 space-y-4">
+                        <div><label class="block text-xs font-bold text-gray-700 mb-2">Kategori</label><select id="tugas-spgk-kategori" class="w-full px-4 py-2.5 bg-gray-50 border rounded-xl focus:ring-sky-500 text-sm"><option value="Pujian">Pujian</option><option value="Cerita">Cerita</option></select></div>
+                        <div><label class="block text-xs font-bold text-gray-700 mb-2">Judul</label><input type="text" id="tugas-spgk-judul" required class="w-full px-4 py-2.5 bg-gray-50 border rounded-xl focus:ring-sky-500 text-sm"></div>
+                        <div><label class="block text-xs font-bold text-gray-700 mb-2">Ketentuan</label><textarea id="tugas-spgk-ketentuan" rows="3" required class="w-full px-4 py-3 bg-gray-50 border rounded-xl focus:ring-sky-500 text-sm custom-scrollbar"></textarea></div>
+                        <div><label class="block text-xs font-bold text-gray-700 mb-2">Batas</label><input type="date" id="tugas-spgk-batas" required class="w-full px-4 py-2.5 bg-gray-50 border rounded-xl focus:ring-sky-500 text-sm"></div>
+                        <button type="submit" id="btn-submit-tugas" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl mt-2 transition-all">Kirim Tugas</button>
+                      </form>
+                    </div>
+                  </div>
+                  <div class="xl:col-span-2">
+                     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col min-h-[600px] max-h-[700px]">
+                        <div class="px-6 py-5 border-b flex justify-between items-center bg-gray-50/50">
+                           <div><h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-folder-open text-sky-500 mr-2"></i>File Upload Peserta</h3></div>
+                           <div class="flex items-center gap-2">
+                               <select id="pembina-spgk-filter" onchange="fetchSPGK_Uploads()" class="px-3 py-1.5 border rounded-lg text-xs font-semibold bg-white cursor-pointer"><option value="Pujian">Pujian</option><option value="Cerita">Cerita</option></select>
+                               <button onclick="fetchSPGK_Uploads()" class="p-2 text-gray-400 hover:text-sky-600 transition bg-white shadow-sm border rounded-full px-2.5"><i class="fa-solid fa-rotate-right"></i></button>
+                           </div>
+                        </div>
+                        <div id="pembina-spgk-upload-container" class="flex-grow p-6 overflow-y-auto space-y-4 custom-scrollbar"></div>
+                     </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. ADMIN DASHBOARD -->
+    <div id="page-admin" class="page-section">
+      <div class="flex flex-row w-full h-full bg-gray-50">
+
+        <!-- SIDEBAR KIRI ADMIN -->
+        <aside class="app-sidebar sidebar-collapsed absolute md:relative z-40 w-64 lg:w-72 bg-white border-r border-gray-200 flex-shrink-0 h-full flex flex-col shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
+          <div class="p-5 flex-grow overflow-y-auto custom-scrollbar flex flex-col gap-3">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 pl-2">Navigasi Admin</p>
+            
+            <button onclick="switchTab('admin', 'tab-admin-dash')" class="tab-btn-admin bg-sky-500 text-white ring-4 ring-sky-200 shadow-md px-5 py-3.5 rounded-2xl font-bold transition-all text-left flex items-center w-full border border-transparent">
+              <i class="fa-solid fa-chart-pie w-6 text-center mr-3"></i>Dashboard & GA
+            </button>
+            <button onclick="switchTab('admin', 'tab-admin-materi')" class="tab-btn-admin bg-white text-gray-500 hover:bg-sky-50 px-5 py-3.5 rounded-2xl font-bold shadow-sm transition-all text-left flex items-center w-full border border-gray-100">
+              <i class="fa-solid fa-cloud-arrow-up w-6 text-center mr-3"></i>Kelola Materi
+            </button>
+            <button onclick="switchTab('admin', 'tab-admin-spgk')" class="tab-btn-admin bg-white text-gray-500 hover:bg-sky-50 px-5 py-3.5 rounded-2xl font-bold shadow-sm transition-all text-left flex items-center w-full border border-gray-100">
+              <i class="fa-solid fa-folder-open text-sky-500 w-6 text-center mr-3"></i>Data Upload Tugas
+            </button>
+            <button onclick="switchTab('admin', 'tab-admin-config')" class="tab-btn-admin bg-white text-gray-500 hover:bg-sky-50 px-5 py-3.5 rounded-2xl font-bold shadow-sm transition-all text-left flex items-center w-full border border-gray-100">
+              <i class="fa-solid fa-gears w-6 text-center mr-3"></i>Konfigurasi
+            </button>
+          </div>
+        </aside>
+
+        <!-- KONTEN KANAN ADMIN -->
+        <div class="flex-grow h-full overflow-y-auto p-6 md:p-10 relative bg-gray-50 transition-all duration-300">
+          <div class="max-w-6xl mx-auto w-full">
+
+            <!-- Tab: Dashboard & GA -->
+            <div id="tab-admin-dash" class="admin-tab block">
+              <div class="flex justify-between items-center mb-6 border-b pb-4 border-gray-200">
+                <div><h2 class="text-3xl font-extrabold text-gray-900">Dashboard & Direktori</h2></div>
+                <button onclick="loadAdminData()" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 shadow-sm transition"><i class="fa-solid fa-rotate mr-2"></i>Refresh</button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100"><h4 class="font-bold text-center text-gray-700 mb-4">Gender</h4><canvas id="chartGender" class="max-h-60"></canvas></div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100"><h4 class="font-bold text-center text-gray-700 mb-4">Usia</h4><canvas id="chartUsia" class="max-h-60"></canvas></div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100"><h4 class="font-bold text-center text-gray-700 mb-4">Status</h4><canvas id="chartStatus" class="max-h-60"></canvas></div>
+              </div>
+              <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="text-xl font-bold text-gray-800 mb-4"><i class="fa-solid fa-filter text-sky-500 mr-2"></i>Filter Pencarian Canggih</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 bg-gray-50 p-4 rounded-xl border border-gray-200">
+                  <div><label class="block text-sm font-bold text-gray-700 mb-2">Berdasarkan Status</label><select id="filter-status" class="w-full px-3 py-2 border rounded-lg text-sm bg-white cursor-pointer"><option value="">Semua Status</option></select></div>
+                  <div><label class="block text-sm font-bold text-gray-700 mb-2">Kategori Usia</label><select id="filter-usia" class="w-full px-3 py-2 border rounded-lg text-sm bg-white cursor-pointer"><option value="">Semua Usia</option><option value="< 15">&lt; 15</option><option value="15-20">15-20</option><option value="21-25">21-25</option><option value="26-30">26-30</option><option value="> 30">&gt; 30</option></select></div>
+                  <div><label class="block text-sm font-bold text-gray-700 mb-2">Berdasarkan Hall</label><select id="filter-hall" class="w-full px-3 py-2 border rounded-lg text-sm bg-white cursor-pointer"><option value="">Semua Hall</option></select></div>
+                </div>
+                <table id="table-users" class="display responsive nowrap w-full">
+                  <!-- ZETTBOT: Tambahan Kolom Status Akun -->
+                  <thead><tr><th>Nama Lengkap</th><th>Gender</th><th>Umur</th><th>Kategori</th><th>Hall</th><th>Status</th><th>Role</th><th>Status Akun</th><th>Aksi</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Tab: Kelola Materi -->
+            <div id="tab-admin-materi" class="admin-tab hidden">
+              <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 max-w-2xl mx-auto">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-4"><i class="fa-solid fa-cloud-arrow-up text-sky-500 mr-2"></i>Upload Materi Baru</h3>
+                <form id="form-materi" onsubmit="handleUploadMateri(event)" class="space-y-5">
+                  <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-semibold text-gray-700 mb-1">Tipe File</label><select id="mat-tipe" class="w-full px-4 py-2 border rounded-lg focus:ring-sky-500"><option value="Video">Video</option><option value="Audio">Audio</option><option value="PDF">PDF</option></select></div>
+                    <div><label class="block text-sm font-semibold text-gray-700 mb-1">Nama Folder</label><input type="text" id="mat-folder" required class="w-full px-4 py-2 border rounded-lg focus:ring-sky-500"></div>
+                  </div>
+                  <div><label class="block text-sm font-semibold text-gray-700 mb-1">Subjudul</label><input type="text" id="mat-subjudul" class="w-full px-4 py-2 border rounded-lg focus:ring-sky-500"></div>
+                  <div><label class="block text-sm font-semibold text-gray-700 mb-1">Judul Materi</label><input type="text" id="mat-judul" required class="w-full px-4 py-2 border rounded-lg focus:ring-sky-500"></div>
+                  <div><label class="block text-sm font-semibold text-gray-700 mb-1">Link G-Drive</label><input type="url" id="mat-link" required class="w-full px-4 py-2 border rounded-lg focus:ring-sky-500"></div>
+                  <button type="submit" id="btn-materi" class="w-full bg-sky-500 hover:bg-sky-600 transition text-white font-bold py-3 rounded-xl"><i class="fa-solid fa-upload mr-2"></i>Upload</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Tab SPGK Admin Upload -->
+            <div id="tab-admin-spgk" class="admin-tab hidden">
+              <div class="bg-white rounded-2xl shadow-sm border border-gray-100 max-w-5xl mx-auto overflow-hidden flex flex-col min-h-[600px] max-h-[800px]">
+                <div class="flex justify-between items-center px-6 py-5 border-b bg-gray-50/50">
+                   <div><h3 class="text-xl font-bold text-gray-800"><i class="fa-solid fa-folder-open text-sky-500 mr-2"></i>File Upload Peserta</h3></div>
+                   <div class="flex items-center gap-2">
+                       <select id="admin-spgk-filter" onchange="fetchSPGK_Uploads()" class="px-4 py-2 border rounded-xl font-semibold cursor-pointer"><option value="Pujian">Pujian</option><option value="Cerita">Cerita</option></select>
+                       <button onclick="fetchSPGK_Uploads()" class="p-2 text-gray-400 hover:text-sky-600 transition bg-white border shadow-sm rounded-full px-2.5"><i class="fa-solid fa-rotate-right"></i></button>
+                   </div>
+                </div>
+                <div id="admin-spgk-upload-container" class="p-6 bg-gray-50 flex-grow space-y-4 overflow-y-auto custom-scrollbar"></div>
+              </div>
+            </div>
+
+            <!-- Tab: Konfigurasi -->
+            <div id="tab-admin-config" class="admin-tab hidden">
+              <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex justify-between items-center mb-6 border-b pb-4">
+                  <h3 class="text-2xl font-bold text-gray-800"><i class="fa-solid fa-gears text-sky-500 mr-2"></i>Konfigurasi Dropdown</h3>
+                  <button onclick="saveConfigToServer()" id="btn-save-config" class="bg-green-600 hover:bg-green-700 transition text-white px-5 py-2 rounded-lg font-semibold"><i class="fa-solid fa-floppy-disk mr-2"></i>Simpan Perubahan</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="config-panels-container">
+                  <div class="text-center py-10 text-gray-400 col-span-full"><i class="fa-solid fa-spinner fa-spin text-3xl"></i> Memuat Data Konfigurasi...</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div> <!-- Penutup admin dash -->
+
+    <!-- Modal Edit User Admin -->
+    <div id="modal-edit-user" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+          <h3 class="text-xl font-bold text-gray-800"><i class="fa-solid fa-user-pen text-amber-500 mr-2"></i>Edit Pengguna</h3>
+          <button onclick="document.getElementById('modal-edit-user').classList.add('hidden')" class="text-gray-400 hover:text-red-500 transition"><i class="fa-solid fa-xmark text-2xl"></i></button>
+        </div>
+        <div class="p-6 overflow-y-auto custom-scrollbar flex-grow">
+          <form id="form-edit-user" onsubmit="handleEditUserSubmit(event)" class="space-y-4">
+            <input type="hidden" id="edit-id-user">
+            <div class="grid grid-cols-2 gap-4">
+              
+              <div class="col-span-2 flex flex-col items-center justify-center mb-2 border-b border-gray-100 pb-4">
+                <div class="relative group cursor-pointer" onclick="document.getElementById('edit-foto').click()">
+                  <img id="edit-preview-foto" src="https://ui-avatars.com/api/?name=Foto&background=fef3c7&color=d97706" class="w-24 h-24 rounded-full object-cover border-4 border-amber-100 shadow-sm transition-all group-hover:brightness-75" alt="Profile Preview">
+                  <div class="absolute inset-0 bg-black bg-opacity-30 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-camera text-white text-xl"></i>
+                  </div>
+                </div>
+                <p class="text-[11px] text-amber-600 font-bold mt-2 cursor-pointer hover:underline" onclick="document.getElementById('edit-foto').click()">Ganti Foto Profil</p>
+                <p class="text-[9px] text-gray-400 mt-0.5">(Biarkan jika tidak ingin diganti)</p>
+                <input type="file" id="edit-foto" accept="image/*" class="hidden" onchange="previewEditImage(event)">
+              </div>
+
+              <div><label class="block text-xs font-medium text-gray-700">Role</label><select id="edit-role" class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-amber-500 outline-none"><option value="GA">GA</option><option value="Admin">Admin</option></select></div>
+              <div><label class="block text-xs font-medium text-gray-700">Status di SPGK</label><select id="edit-status-spgk" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-status-spgk focus:ring-amber-500"></select></div>
+              
+              <div><label class="block text-xs font-medium text-gray-700">Nama Lengkap</label><input type="text" id="edit-nama" required class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-amber-500 outline-none"></div>
+              <div><label class="block text-xs font-medium text-gray-700">Panggilan</label><input type="text" id="edit-panggilan" required class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-amber-500 outline-none"></div>
+              <div><label class="block text-xs font-medium text-gray-700">Gender</label><select id="edit-gender" class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-amber-500 outline-none"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+              <div><label class="block text-xs font-medium text-gray-700">Tgl Lahir</label><input type="date" id="edit-lahir" required class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-amber-500 outline-none"></div>
+              <div><label class="block text-xs font-medium text-gray-700">Kelas SAA</label><select id="edit-kelas-saa" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-kelas-saa focus:ring-amber-500"></select></div>
+              <div><label class="block text-xs font-medium text-gray-700">Tgl Baptis</label><input type="date" id="edit-baptis" class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-amber-500 outline-none"></div>
+              <div><label class="block text-xs font-medium text-gray-700">No HP / WA Aktif</label><input type="tel" id="edit-hp" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-amber-500" placeholder="Contoh: 08..." oninput="this.value = this.value.replace(/[^0-9+]/g, '')"></div>
+              <div><label class="block text-xs font-medium text-gray-700">Hall</label><select id="edit-hall" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-hall focus:ring-amber-500"></select></div>
+              <div><label class="block text-xs font-medium text-gray-700">Status</label><select id="edit-status" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-status focus:ring-amber-500"></select></div>
+              <div><label class="block text-xs font-medium text-gray-700">Komunitas</label><select id="edit-komunitas" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-komunitas focus:ring-amber-500"></select></div>
+              <div><label class="block text-xs font-medium text-gray-700">Titik SPGK</label><select id="edit-titik-spgk" class="w-full px-3 py-2 border rounded-lg text-sm outline-none dynamic-select-titik-spgk focus:ring-amber-500"></select></div>
+              <div class="col-span-2 border-t border-gray-100 my-1 pt-3"><p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Informasi Akun</p></div>
+              <div><label class="block text-xs font-medium text-gray-700">Username</label><input type="text" id="edit-user" required class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-amber-500"></div>
+              <div><label class="block text-xs font-medium text-gray-700">Password Baru</label><input type="password" id="edit-pass" placeholder="(Kosongkan jika tidak diubah)" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-amber-500"></div>
+              <!-- ZETTBOT: Tambahan Dropdown Status Akun untuk fitur Approval -->
+              <div class="col-span-2"><label class="block text-xs font-medium text-gray-700">Status Akun</label><select id="edit-akun-aktif" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-amber-500"><option value="Aktif">Aktif</option><option value="Pending">Pending (Belum Disetujui)</option><option value="Pasif">Pasif (Dinonaktifkan)</option></select></div>
+            </div>
+          </form>
+        </div>
+        <div class="p-4 border-t border-gray-100 flex justify-end gap-3 bg-gray-50">
+          <button onclick="document.getElementById('modal-edit-user').classList.add('hidden')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-600 bg-white border border-gray-300 hover:bg-gray-100 transition-colors">Batal</button>
+          <button type="submit" form="form-edit-user" id="btn-submit-edit" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 shadow-md transition-colors">Simpan Perubahan</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // STATE & ROUTING
+    // ==========================================
+    let currentUser = null;
+    let tableUsersDT = null;
+    let chartInstances = {};
+    let globalConfig = {}; 
+    let currentSPGKKategori = "Pujian"; 
+    
+    let base64FotoProfile = "";
+    let base64EditFotoProfile = "";
+    let cachedMateriData = null;
+    let dataTableFilterAdded = false;
+
+    // ZettBOT Update: Utility Vanilla JS untuk Update Multiple Select Element
+    function updateSelects(className, htmlString) {
+        document.querySelectorAll('.' + className).forEach(function(el) {
+            el.innerHTML = htmlString;
+        });
+    }
+
+    // ZettBOT Fix: Eksekusi murni diletakkan di dalam DOMContentLoaded agar tidak tabrakan (Crash)
+    function initApp() {
+        checkSession();
+        fetchConfigInitial();
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        initApp();
+    });
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(function(el) { el.classList.remove('active-section'); });
+      const target = document.getElementById(pageId);
+      if(target) target.classList.add('active-section');
+      
+      const navBar = document.getElementById('navbar');
+      const navInfo = document.getElementById('nav-user-info');
+      
+      if (pageId === 'page-auth') { 
+         if(navBar) navBar.classList.add('hidden'); 
+      } else { 
+         if(navBar) navBar.classList.remove('hidden'); 
+         // ZETTBOT UPDATE: Mengubah teks pesan sambutan di Navbar Atas
+         if(navInfo && currentUser) navInfo.innerHTML = "Selamat datang, Kak <b>" + currentUser.namaLengkap + "</b>! Tuhan Yesus mengasihi Anda!"; 
+      }
+    }
+
+    // ZettBOT Fix: Vanilla JS untuk tombol "Daftar Sekarang" dan "Login" yang tidak bisa diklik
+    function toggleAuth(type) {
+      const formLogin = document.getElementById('form-login');
+      const formReg = document.getElementById('form-register');
+      if (type === 'register') { 
+        if(formLogin) formLogin.classList.add('hidden'); 
+        if(formReg) formReg.classList.remove('hidden'); 
+      } else { 
+        if(formReg) formReg.classList.add('hidden'); 
+        if(formLogin) formLogin.classList.remove('hidden'); 
+      }
+    }
+
+    function toggleSidebar() {
+      document.querySelectorAll('.app-sidebar').forEach(function(sidebar) {
+        sidebar.classList.toggle('sidebar-collapsed');
+      });
+    }
+
+    function switchTab(role, tabId, isInitial) {
+      if (isInitial === undefined) isInitial = false;
+      document.querySelectorAll('.' + role + '-tab').forEach(function(el) { el.classList.add('hidden'); });
+      const targetTab = document.getElementById(tabId);
+      if(targetTab) targetTab.classList.remove('hidden');
+      
+      const btnClass = role === 'admin' ? '.tab-btn-admin' : '.tab-btn';
+      document.querySelectorAll(btnClass).forEach(function(el) {
+        el.classList.remove('bg-sky-500', 'text-white', 'ring-4', 'ring-sky-200', 'shadow-md', 'border-transparent');
+        el.classList.add('bg-white', 'text-gray-500', 'hover:bg-sky-50', 'shadow-sm', 'border-gray-100');
+      });
+      
+      const activeBtn = document.querySelector('button[onclick="switchTab(\'' + role + '\', \'' + tabId + '\')"]') || document.querySelector('button[onclick="switchTab(\'' + role + '\', \'' + tabId + '\', true)"]');
+      if(activeBtn) {
+        activeBtn.classList.remove('bg-white', 'text-gray-500', 'hover:bg-sky-50', 'shadow-sm', 'border-gray-100');
+        activeBtn.classList.add('bg-sky-500', 'text-white', 'ring-4', 'ring-sky-200', 'shadow-md', 'border-transparent');
+      }
+
+      if (tabId === 'tab-forum') loadForum();
+      if (tabId === 'tab-admin-config') renderConfigUI();
+      if (tabId === 'tab-spgk') loadSPGKView(currentSPGKKategori); 
+      if (tabId === 'tab-admin-spgk') fetchSPGK_Uploads(); 
+      
+      if (!isInitial || window.innerWidth < 768) {
+         document.querySelectorAll('.app-sidebar').forEach(function(sidebar) {
+           sidebar.classList.add('sidebar-collapsed');
+         });
+      }
+    }
+
+    // ==========================================
+    // CONFIG & MASTER DATA BINDING
+    // ==========================================
+    function fetchConfigInitial() {
+      if (typeof google === 'undefined') {
+        globalConfig = {
+          "Hall": ["Hall 01", "Hall 02"], "Status": ["GA", "Pra GA", "Helper"],
+          "Kelas SAA": ["TK", "SD Kecil", "SD Besar"], "Komunitas": ["Pemuda", "Mahasiswa"],
+          "Link SPGK Pujian": ["https://drive.google.com/drive/u/0"], "Link SPGK Cerita": ["https://drive.google.com/drive/u/0"],
+          "Titik SPGK": ["Hall 02", "Hall 03"], "Status SPGK": ["Pembina", "Peserta"], "Daftar Tugas SPGK": ["Tugas 01", "Tugas 02"]
+        };
+        renderFilterDropdowns();
+        let tugasSpgkOpts = '<option value="">Pilih Tugas...</option>'; 
+        (globalConfig["Daftar Tugas SPGK"] || []).forEach(function(t) { tugasSpgkOpts += '<option value="' + t + '">' + t + '</option>'; }); 
+        updateSelects('dynamic-select-tugas-spgk', tugasSpgkOpts);
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(configObj) {
+          globalConfig = configObj;
+          
+          let hallOpts = '<option value="">Pilih Hall...</option>'; 
+          (configObj["Hall"] || []).forEach(function(h) { hallOpts += '<option value="' + h + '">' + h + '</option>'; }); 
+          updateSelects('dynamic-select-hall', hallOpts);
+          
+          let statusOpts = '<option value="">Pilih Status...</option>'; 
+          (configObj["Status"] || []).forEach(function(s) { statusOpts += '<option value="' + s + '">' + s + '</option>'; }); 
+          updateSelects('dynamic-select-status', statusOpts);
+          
+          let kelasOpts = '<option value="">Pilih Kelas SAA...</option>'; 
+          (configObj["Kelas SAA"] || []).forEach(function(k) { kelasOpts += '<option value="' + k + '">' + k + '</option>'; }); 
+          updateSelects('dynamic-select-kelas-saa', kelasOpts);
+          
+          let komunitasOpts = '<option value="">Pilih Komunitas...</option>'; 
+          (configObj["Komunitas"] || []).forEach(function(k) { komunitasOpts += '<option value="' + k + '">' + k + '</option>'; }); 
+          updateSelects('dynamic-select-komunitas', komunitasOpts);
+          
+          let titikOpts = '<option value="">Pilih Titik SPGK...</option>'; 
+          (configObj["Titik SPGK"] || []).forEach(function(t) { titikOpts += '<option value="' + t + '">' + t + '</option>'; }); 
+          updateSelects('dynamic-select-titik-spgk', titikOpts);
+          
+          let statusSpgkOpts = '<option value="">Pilih Status SPGK...</option>'; 
+          (configObj["Status SPGK"] || []).forEach(function(s) { statusSpgkOpts += '<option value="' + s + '">' + s + '</option>'; }); 
+          updateSelects('dynamic-select-status-spgk', statusSpgkOpts);
+          
+          let tugasSpgkOpts = '<option value="">Pilih Tugas...</option>'; 
+          (configObj["Daftar Tugas SPGK"] || []).forEach(function(t) { tugasSpgkOpts += '<option value="' + t + '">' + t + '</option>'; }); 
+          updateSelects('dynamic-select-tugas-spgk', tugasSpgkOpts);
+
+          renderFilterDropdowns();
+        })
+        .withFailureHandler(function(err){ console.error("Gagal memuat Config: ", err); })
+        .getConfigData();
+    }
+
+    function renderFilterDropdowns() {
+      let statusHtml = '<option value="">Semua Status</option>'; 
+      (globalConfig["Status"] || []).forEach(function(s) { statusHtml += '<option value="' + s + '">' + s + '</option>'; }); 
+      const fs = document.getElementById('filter-status');
+      if(fs) fs.innerHTML = statusHtml;
+
+      let hallHtml = '<option value="">Semua Hall</option>'; 
+      (globalConfig["Hall"] || []).forEach(function(h) { hallHtml += '<option value="' + h + '">' + h + '</option>'; }); 
+      const fh = document.getElementById('filter-hall');
+      if(fh) fh.innerHTML = hallHtml;
+    }
+
+    // ==========================================
+    // AUTHENTICATION & FOTO PROFILE
+    // ==========================================
+    function previewImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 500;
+          let scaleSize = 1;
+          if (img.width > MAX_WIDTH) scaleSize = MAX_WIDTH / img.width;
+          canvas.width = img.width * scaleSize;
+          canvas.height = img.height * scaleSize;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const resizedBase64 = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('preview-foto').src = resizedBase64;
+          base64FotoProfile = resizedBase64;
+        }
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewEditImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 500;
+          let scaleSize = 1;
+          if (img.width > MAX_WIDTH) scaleSize = MAX_WIDTH / img.width;
+          canvas.width = img.width * scaleSize;
+          canvas.height = img.height * scaleSize;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const resizedBase64 = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('edit-preview-foto').src = resizedBase64;
+          base64EditFotoProfile = resizedBase64;
+        }
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function checkSession() {
+      let sessionData = null;
+      try {
+          sessionData = localStorage.getItem('zettbot_ga_session');
+      } catch(e) {
+          console.warn("Akses Storage diblokir browser, session diabaikan.", e);
+      }
+      
+      if (sessionData) { 
+         try {
+             currentUser = JSON.parse(sessionData); 
+             routeUserByRole(); 
+         } catch(e) {
+             try { localStorage.removeItem('zettbot_ga_session'); } catch(err){}
+             showPage('page-auth');
+         }
+      } else { 
+         showPage('page-auth'); 
+      }
+    }
+
+    function routeUserByRole() {
+      try {
+        const isAdminOrPembina = (currentUser && (currentUser.role === 'Admin' || currentUser.statusSPGK === 'Pembina'));
+        const spgkText = isAdminOrPembina ? 'Input Tugas SPGK' : 'SPGK';
+        
+        const tabBtnSpgk = document.getElementById('tab-btn-spgk');
+        if(tabBtnSpgk) tabBtnSpgk.innerHTML = '<i class="fa-solid fa-graduation-cap w-6 text-center mr-3"></i>' + spgkText;
+
+        document.querySelectorAll('.app-sidebar').forEach(function(sidebar) {
+            if (window.innerWidth >= 768) {
+                sidebar.classList.remove('sidebar-collapsed');
+            } else {
+                sidebar.classList.add('sidebar-collapsed');
+            }
+        });
+
+        if (currentUser && currentUser.role === 'Admin') { 
+           showPage('page-admin'); switchTab('admin', 'tab-admin-dash', true); loadAdminData(); 
+        } else { 
+           showPage('page-user'); switchTab('user', 'tab-materi', true); loadMateri(); 
+        }
+      } catch (e) {
+        console.error("Routing error:", e);
+        logout();
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-login'); 
+      if(btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; btn.disabled = true; }
+      
+      const userVal = document.getElementById('log-user').value;
+      const passVal = document.getElementById('log-pass').value;
+      
+      if (typeof google === 'undefined') {
+        setTimeout(function() { 
+           if(btn) { btn.innerHTML = '<span>Masuk</span>'; btn.disabled = false; }
+           const isSimPembina = (userVal.toLowerCase().includes('pembina') || userVal === 'admin');
+           currentUser = {idUser: "MOCK123", role: userVal === "admin" ? "Admin" : "GA", namaLengkap: "Pengguna Preview", hall: "Hall 01", statusSPGK: isSimPembina ? "Pembina" : "Peserta"}; 
+           try { localStorage.setItem('zettbot_ga_session', JSON.stringify(currentUser)); } catch(err){}
+           routeUserByRole(); 
+        }, 500);
+        return;
+      }
+      
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if(btn) { btn.innerHTML = '<span>Masuk</span>'; btn.disabled = false; }
+          if (res.success) { 
+             currentUser = res.user; 
+             try { localStorage.setItem('zettbot_ga_session', JSON.stringify(currentUser)); } catch(err){}
+             routeUserByRole(); 
+          } else {
+             if(typeof Swal !== 'undefined') Swal.fire('Informasi Login', res.message, 'warning');
+             else alert("Gagal Login: " + res.message);
+          }
+        })
+        .withFailureHandler(function(err) {
+          if(btn) { btn.innerHTML = '<span>Masuk</span>'; btn.disabled = false; }
+          if(typeof Swal !== 'undefined') Swal.fire('Koneksi Gagal', 'Sistem tidak merespon: ' + err.message, 'error');
+          else alert("Koneksi Gagal: " + err.message);
+        })
+        .login(userVal, passVal);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-register'); 
+      if(btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mendaftar...'; btn.disabled = true; }
+      
+      // ZETTBOT: Validasi No HP
+      let rawHP = document.getElementById('reg-hp').value.trim();
+      let cleanHP = rawHP.replace(/[- ]/g, "");
+      const hpRegex = /^(08|628|\+628)[0-9]{7,11}$/;
+      
+      if (!hpRegex.test(cleanHP)) {
+         if(typeof Swal !== 'undefined') {
+             Swal.fire('Format Nomor Salah', 'Pastikan No HP diawali dengan 08, 628, atau +628 dan berisi angka yang valid (10-14 digit).', 'warning');
+         } else {
+             alert("Format No HP salah! Pastikan diawali dengan 08 / 628");
+         }
+         if(btn) { btn.innerHTML = 'Daftar Akun'; btn.disabled = false; }
+         return;
+      }
+
+      const data = {
+        namaLengkap: document.getElementById('reg-nama').value, 
+        namaPanggilan: document.getElementById('reg-panggilan').value, 
+        gender: document.getElementById('reg-gender').value, 
+        tglLahir: document.getElementById('reg-lahir').value, 
+        tglBaptis: document.getElementById('reg-baptis').value, 
+        hall: document.getElementById('reg-hall').value, 
+        status: document.getElementById('reg-status').value, 
+        kelasSAA: document.getElementById('reg-kelas-saa').value, 
+        komunitas: document.getElementById('reg-komunitas').value, 
+        titikSPGK: document.getElementById('reg-titik-spgk').value, 
+        statusSPGK: document.getElementById('reg-status-spgk').value, 
+        noHP: cleanHP, // ZETTBOT: Menyimpan data No HP
+        username: document.getElementById('reg-user').value, 
+        password: document.getElementById('reg-pass').value, 
+        role: "GA",
+        fotoProfile: base64FotoProfile
+      };
+      
+      // ZETTBOT: Konfigurasi Pesan Link WhatsApp
+      const waMsg = "Saya, " + data.namaLengkap + " dari " + data.hall + " mendaftarkan diri ke website portal GA Jakarta. Harap Anda memberikan persetujuan agar saya dapat login. Terima kasih";
+      const waLink = "https://wa.me/6285642984986?text=" + encodeURIComponent(waMsg);
+      const successHtml = "Proses pendaftaran Anda berhasil. Beritahu Admin bahwa Anda telah mendaftar.<br><br><a href='" + waLink + "' target='_blank' class='inline-flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold py-2.5 px-5 rounded-xl shadow-md transition-colors' style='text-decoration:none;'><i class='fa-brands fa-whatsapp text-xl'></i> Hubungi Admin via WA</a>";
+
+      if (typeof google === 'undefined') { 
+        if(typeof Swal !== 'undefined') {
+            Swal.fire({
+               title: 'Pendaftaran Sukses!',
+               html: successHtml,
+               icon: 'success',
+               confirmButtonText: 'Ke Halaman Login',
+               confirmButtonColor: '#0ea5e9'
+            }).then(function() {
+              document.getElementById('form-register').reset(); 
+              document.getElementById('preview-foto').src = 'https://ui-avatars.com/api/?name=Foto&background=e0f2fe&color=0284c7';
+              base64FotoProfile = "";
+              toggleAuth('login'); 
+            });
+        }
+        if(btn) { btn.innerHTML = 'Daftar Akun'; btn.disabled = false; }
+        return; 
+      }
+      
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if(btn) { btn.innerHTML = 'Daftar Akun'; btn.disabled = false; }
+          if (res.success) { 
+            if(typeof Swal !== 'undefined') {
+                Swal.fire({
+                  title: 'Pendaftaran Sukses!',
+                  html: successHtml,
+                  icon: 'success',
+                  confirmButtonText: 'Ke Halaman Login',
+                  confirmButtonColor: '#0ea5e9'
+                }).then(function() { 
+                  document.getElementById('form-register').reset(); 
+                  document.getElementById('preview-foto').src = 'https://ui-avatars.com/api/?name=Foto&background=e0f2fe&color=0284c7';
+                  base64FotoProfile = "";
+                  toggleAuth('login'); 
+                }); 
+            } else {
+                alert("Sukses: " + res.message + "\n\nSilakan klik link WA berikut: " + waLink);
+                toggleAuth('login');
+            }
+          } else {
+            if(typeof Swal !== 'undefined') Swal.fire('Gagal', res.message, 'error');
+            else alert("Gagal: " + res.message);
+          }
+        })
+        .withFailureHandler(function(err) {
+          if(btn) { btn.innerHTML = 'Daftar Akun'; btn.disabled = false; }
+          if(typeof Swal !== 'undefined') Swal.fire('Koneksi Gagal', 'Sistem gagal menghubungi server: ' + err.message, 'error');
+          else alert("Error: " + err.message);
+        })
+        .register(data);
+    }
+    
+    function logout() { 
+      try { localStorage.removeItem('zettbot_ga_session'); } catch(e){}
+      currentUser = null; 
+      showPage('page-auth'); 
+    }
+
+    // ==========================================
+    // LOGIC SPGK (USER, PEMBINA & ADMIN)
+    // ==========================================
+    function loadSPGKView(kategori) {
+       currentSPGKKategori = kategori;
+       const labelTugas = document.getElementById('label-spgk-tugas');
+       if(labelTugas) labelTugas.innerText = kategori;
+       
+       const pelTanya = document.getElementById('spgk-pelajaran-tanya');
+       if(pelTanya) pelTanya.value = '';
+       
+       const pelPertanyaan = document.getElementById('spgk-pertanyaan');
+       if(pelPertanyaan) pelPertanyaan.value = '';
+       
+       const btnPujian = document.getElementById('btn-spgk-pujian');
+       const btnCerita = document.getElementById('btn-spgk-cerita');
+
+       if(kategori === 'Pujian') {
+          if(btnPujian) btnPujian.className = 'w-32 py-2.5 bg-white text-sky-700 font-bold rounded-lg shadow-sm transition-all text-sm';
+          if(btnCerita) btnCerita.className = 'w-32 py-2.5 text-gray-500 font-semibold rounded-lg hover:text-gray-800 transition-all text-sm';
+       } else {
+          if(btnCerita) btnCerita.className = 'w-32 py-2.5 bg-white text-sky-700 font-bold rounded-lg shadow-sm transition-all text-sm';
+          if(btnPujian) btnPujian.className = 'w-32 py-2.5 text-gray-500 font-semibold rounded-lg hover:text-gray-800 transition-all text-sm';
+       }
+
+       const viewPeserta = document.getElementById('spgk-view-peserta');
+       const viewPembina = document.getElementById('spgk-view-pembina');
+
+       if (currentUser && (currentUser.role === 'Admin' || currentUser.statusSPGK === 'Pembina')) {
+           if(viewPeserta) viewPeserta.classList.add('hidden');
+           if(viewPembina) viewPembina.classList.remove('hidden');
+       } else {
+           if(viewPembina) viewPembina.classList.add('hidden');
+           if(viewPeserta) viewPeserta.classList.remove('hidden');
+       }
+       
+       fetchSPGK_Uploads();
+    }
+
+    function openSPGKUpload() {
+       const selectEl = document.getElementById('spgk-pelajaran-upload');
+       const p = selectEl ? selectEl.value.trim() : "";
+       if(!p) { if(typeof Swal !== 'undefined') Swal.fire('Oops', 'Mohon pilih Nama Tugas terlebih dahulu.', 'warning'); return; }
+       document.getElementById('tugas-file-upload').click();
+    }
+
+    function handleTugasUpload(event) {
+       const file = event.target.files[0];
+       if (!file) return;
+
+       const selectEl = document.getElementById('spgk-pelajaran-upload');
+       const p = selectEl ? selectEl.value.trim() : "";
+       if (!p) { 
+           if(typeof Swal !== 'undefined') Swal.fire('Oops', 'Mohon pilih Nama Tugas terlebih dahulu.', 'warning'); 
+           event.target.value = ''; 
+           return; 
+       }
+
+       const reader = new FileReader();
+       reader.onload = function(e) {
+           const base64Data = e.target.result;
+
+           if(typeof Swal !== 'undefined') {
+               Swal.fire({
+                   title: 'Mengupload Tugas...',
+                   text: 'Mohon tunggu sebentar, file sedang dikirim ke Google Drive.',
+                   allowOutsideClick: false,
+                   didOpen: function() { Swal.showLoading(); }
+               });
+           }
+
+           const dataObj = {
+               kategori: currentSPGKKategori,
+               pelajaran: p,
+               namaLengkap: currentUser.namaLengkap,
+               fileName: file.name,
+               mimeType: file.type,
+               base64Data: base64Data
+           };
+
+           if (typeof google === 'undefined') {
+               setTimeout(function() {
+                   if(typeof Swal !== 'undefined') Swal.fire('Sukses', 'Preview Mode: File berhasil disimulasikan terupload!', 'success');
+                   event.target.value = '';
+                   if(selectEl) selectEl.value = '';
+                   fetchSPGK_Uploads();
+               }, 1500);
+               return;
+           }
+
+           google.script.run
+             .withSuccessHandler(function(res) {
+                if (res.success) {
+                    if(typeof Swal !== 'undefined') Swal.fire('Berhasil!', res.message, 'success');
+                    if(selectEl) selectEl.value = '';
+                    fetchSPGK_Uploads();
+                } else {
+                    if(typeof Swal !== 'undefined') Swal.fire('Gagal Upload', res.message, 'error');
+                }
+                event.target.value = ''; 
+             })
+             .withFailureHandler(function(err) {
+                if(typeof Swal !== 'undefined') Swal.fire('Koneksi Gagal', 'Pastikan koneksi internet stabil: ' + err.message, 'error');
+                event.target.value = '';
+             })
+             .uploadTugasFile(dataObj);
+       };
+       reader.readAsDataURL(file);
+    }
+
+    function handleAskSPGK(e) {
+       e.preventDefault();
+       const btn = document.getElementById('btn-ask-spgk'); 
+       if(btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...'; btn.disabled = true; }
+       
+       const pelVal = document.getElementById('spgk-pelajaran-tanya') ? document.getElementById('spgk-pelajaran-tanya').value : "";
+       const perVal = document.getElementById('spgk-pertanyaan') ? document.getElementById('spgk-pertanyaan').value : "";
+       
+       const dataObj = { kategori: currentSPGKKategori, pelajaran: pelVal, pertanyaan: perVal };
+       
+       if (typeof google === 'undefined') { 
+         if(typeof Swal !== 'undefined') Swal.fire('Sukses', 'Pertanyaan terkirim (Preview)', 'success'); 
+         if(btn) { btn.innerHTML = 'Kirim Pertanyaan'; btn.disabled = false; }
+         return; 
+       }
+       google.script.run
+         .withSuccessHandler(function(res) {
+            if(btn) { btn.innerHTML = 'Kirim Pertanyaan'; btn.disabled = false; }
+            if(res.success) { 
+              if(typeof Swal !== 'undefined') Swal.fire('Terkirim!', res.message, 'success'); 
+              if(document.getElementById('spgk-pelajaran-tanya')) document.getElementById('spgk-pelajaran-tanya').value = ''; 
+              if(document.getElementById('spgk-pertanyaan')) document.getElementById('spgk-pertanyaan').value = ''; 
+            } else { 
+              if(typeof Swal !== 'undefined') Swal.fire('Gagal', res.message, 'error'); 
+            }
+         })
+         .withFailureHandler(function(err){ 
+            if(btn) { btn.innerHTML = 'Kirim Pertanyaan'; btn.disabled = false; }
+            if(typeof Swal !== 'undefined') Swal.fire('Koneksi Gagal', err.message, 'error'); 
+         })
+         .askSPGK(currentUser.idUser, dataObj);
+    }
+    
+    function handleInputTugasSPGK(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-tugas'); 
+      if(btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...'; btn.disabled = true; }
+      
+      const dataObj = {
+        kategori: document.getElementById('tugas-spgk-kategori').value,
+        judul: document.getElementById('tugas-spgk-judul').value,
+        ketentuan: document.getElementById('tugas-spgk-ketentuan').value,
+        batasWaktu: document.getElementById('tugas-spgk-batas').value,
+        pembuat: currentUser.namaLengkap
+      };
+
+      if (typeof google === 'undefined') {
+        if(typeof Swal !== 'undefined') Swal.fire('Sukses', 'Preview: Tugas SPGK Diberikan!', 'success');
+        if(btn) { btn.innerHTML = 'Kirim Tugas'; btn.disabled = false; }
+        e.target.reset(); return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if(btn) { btn.innerHTML = 'Kirim Tugas'; btn.disabled = false; }
+          if(res.success) { 
+             if(typeof Swal !== 'undefined') Swal.fire('Sukses!', res.message, 'success'); 
+             e.target.reset(); 
+          } else { 
+             if(typeof Swal !== 'undefined') Swal.fire('Gagal', res.message, 'error'); 
+          }
+        })
+        .withFailureHandler(function(err){
+          if(btn) { btn.innerHTML = 'Kirim Tugas'; btn.disabled = false; }
+          if(typeof Swal !== 'undefined') Swal.fire('Koneksi Gagal', err.message, 'error');
+        })
+        .addTugasSPGK(dataObj);
+    }
+
+    function fetchSPGK_Uploads() {
+       let containerID = '';
+       let filterKategori = currentSPGKKategori; 
+
+       if (currentUser.role === 'Admin') {
+           containerID = 'admin-spgk-upload-container';
+           const fEl = document.getElementById('admin-spgk-filter');
+           filterKategori = fEl ? fEl.value : "Pujian";
+       } else if (currentUser.statusSPGK === 'Pembina') {
+           containerID = 'pembina-spgk-upload-container';
+           const fEl = document.getElementById('pembina-spgk-filter');
+           filterKategori = fEl ? fEl.value : "Pujian";
+       } else {
+           containerID = 'spgk-upload-container';
+       }
+       
+       const container = document.getElementById(containerID);
+       if(container) container.innerHTML = '<div class="flex flex-col items-center justify-center py-12 text-gray-400"><i class="fa-solid fa-spinner fa-spin text-4xl mb-4"></i><p>Sinkronisasi Google Drive...</p></div>';
+       
+       if (typeof google === 'undefined') { 
+          if(container) container.innerHTML = '<div class="text-center text-sm text-gray-500 py-4">Preview Mode: Data kosong.</div>'; 
+          return; 
+       }
+
+       const fetchRole = (currentUser.role === 'Admin' || currentUser.statusSPGK === 'Pembina') ? 'Admin' : currentUser.role;
+
+       google.script.run
+         .withSuccessHandler(function(res) {
+            if(!res.success) { 
+               if(container) container.innerHTML = '<div class="text-red-500 font-semibold p-4 border border-red-200 bg-red-50 rounded-lg">Error: ' + res.message + '</div>'; 
+               return; 
+            }
+            if(res.data.length === 0) { 
+                if(container) container.innerHTML = '<div class="flex flex-col items-center justify-center py-16 px-4 text-center border-2 border-dashed border-gray-200 rounded-2xl bg-white"><div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4"><i class="fa-solid fa-folder-open text-2xl text-gray-300"></i></div><h4 class="text-gray-500 font-bold mb-1">Belum Ada File</h4><p class="text-xs text-gray-400">Belum ada file tugas yang diupload.</p></div>'; 
+                return; 
+            }
+
+            let html = '';
+            res.data.forEach(function(f) {
+               const fileIcon = f.namaFile.toLowerCase().includes('.pdf') ? 'fa-file-pdf text-red-500' : 
+                                (f.namaFile.toLowerCase().includes('.mp4') || f.namaFile.toLowerCase().includes('.mov') ? 'fa-file-video text-sky-500' : 'fa-file-lines text-gray-400');
+               
+               // ZettBOT Fix: Nuclear Option - Semua backtick dibuang murni diganti string quote standar!
+               html += '<div class="bg-white border border-gray-200 shadow-sm rounded-2xl p-4 hover:shadow-md transition-shadow relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4"><div class="flex items-center gap-4 overflow-hidden w-full"><div class="w-12 h-12 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center flex-shrink-0"><i class="fa-solid ' + fileIcon + ' text-2xl"></i></div><div class="truncate w-full"><p class="text-sm font-bold text-gray-800 truncate" title="' + f.namaFile + '">' + f.namaFile + '</p><div class="flex flex-wrap items-center gap-2 mt-1.5 text-[10px] text-gray-500"><span class="bg-gray-100 px-2 py-1 rounded font-medium"><i class="fa-regular fa-folder-open mr-1"></i>' + f.path + '</span><span class="bg-sky-50 text-sky-600 px-2 py-1 rounded font-medium"><i class="fa-regular fa-clock mr-1"></i>' + f.tanggalStr + '</span></div></div></div><button onclick="window.open(\'' + f.url + '\', \'_blank\')" class="w-full md:w-auto bg-sky-50 hover:bg-sky-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center justify-center gap-2 flex-shrink-0 shadow-sm" title="Lihat Tugas">Lihat <i class="fa-solid fa-arrow-up-right-from-square"></i></button></div>';
+            });
+            if(container) container.innerHTML = html;
+         })
+         .withFailureHandler(function(err){
+            if(container) container.innerHTML = '<div class="text-red-500 font-semibold p-4 border border-red-200 bg-red-50 rounded-lg">Koneksi Error: Pastikan akun Apps Script punya akses penuh ke Google Drive. (' + err.message + ')</div>';
+         })
+         .getSpgkUploads(filterKategori, fetchRole, currentUser.namaLengkap);
+    }
+
+    function submitAdminAnswer(idTanya) {
+       const ansEl = document.getElementById('reply-' + idTanya);
+       const jawab = ansEl ? ansEl.value.trim() : "";
+       if(!jawab) { if(typeof Swal !== 'undefined') Swal.fire('Oops', 'Jawaban tidak boleh kosong', 'warning'); return; }
+       if(typeof Swal !== 'undefined') Swal.fire({title: 'Mengirim Jawaban...', didOpen: function() {Swal.showLoading()} });
+       
+       google.script.run
+         .withSuccessHandler(function(res) {
+            if(res.success) { 
+              if(typeof Swal !== 'undefined') Swal.fire('Terkirim!', res.message, 'success'); 
+              fetchSPGK_QA(); 
+            } else {
+              if(typeof Swal !== 'undefined') Swal.fire('Gagal', res.message, 'error');
+            }
+         })
+         .withFailureHandler(function(err){ 
+            if(typeof Swal !== 'undefined') Swal.fire('Koneksi Gagal', err.message, 'error'); 
+         })
+         .answerSPGK(idTanya, jawab);
+    }
+
+    // ==========================================
+    // FITUR LAMA: MATERI, JURNAL, FORUM, DASHBOARD
+    // ==========================================
+    
+    function renderMateriHTML(data) {
+        const container = document.getElementById('materi-container');
+        if(!container) return;
+        
+        if(data.length === 0) { container.innerHTML = '<div class="col-span-full text-center text-gray-500 py-8">Belum ada materi.</div>'; return; }
+        
+        const renderCol = function(typeLabel, typeData, iconClass, colorClass) {
+            let html = '<div class="space-y-4"><h4 class="font-bold text-gray-800 border-b-2 ' + colorClass.replace('text-', 'border-') + ' pb-2 flex items-center gap-2"><i class="fa-solid ' + iconClass + ' ' + colorClass + ' text-xl"></i>' + typeLabel + '</h4><div class="space-y-3">';
+            let folders = Object.keys(typeData);
+            if (folders.length === 0) { html += '<p class="text-sm text-gray-400 italic p-2">Belum ada materi</p>'; } else {
+               folders.forEach(function(folder, fIdx) {
+                  let safeFolder = folder.replace(/'/g, "\\'"); 
+                  let folderId = ('fld-' + typeLabel + '-' + fIdx).replace(/\s/g, '-').toLowerCase();
+                  
+                  // ZettBOT: ES5 Vanilla JS String - NO BACKTICKS allowed here
+                  html += '<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden"><div class="flex items-center gap-3 p-4 cursor-pointer hover:bg-gray-50 transition group" onclick="var e = document.getElementById(\'' + folderId + '\'); if(e.classList.contains(\'hidden\')){ e.classList.remove(\'hidden\'); } else { e.classList.add(\'hidden\'); }"><i class="fa-solid fa-folder text-blue-400 text-2xl"></i><span class="font-bold text-gray-700 text-sm flex-grow">' + folder + '</span><i class="fa-solid fa-chevron-down text-gray-400 text-xs ml-2"></i></div><div id="' + folderId + '" class="hidden bg-gray-50 border-t border-gray-100">';
+                  
+                  let groupedBySub = typeData[folder]; 
+                  let subs = Object.keys(groupedBySub);
+                  subs.forEach(function(sub, subIdx) {
+                    if (sub && sub !== "undefined" && sub.trim() !== "") { html += '<div class="px-3 py-1.5 bg-gray-200 text-xs font-bold text-gray-600 border-y border-gray-300 shadow-inner"><i class="fa-solid fa-layer-group mr-2"></i>' + sub + '</div>'; }
+                    html += '<div class="p-2 space-y-1">';
+                    groupedBySub[sub].forEach(function(item) {
+                      let fileIcon = typeLabel === 'Video' ? 'fa-circle-play text-red-500' : (typeLabel === 'Dokumen' ? 'fa-file-pdf text-red-600' : 'fa-file-audio text-yellow-500');
+                      html += '<div class="flex items-stretch justify-between p-2 hover:bg-gray-100 border border-transparent hover:border-gray-200 rounded-lg transition group"><div class="flex items-start gap-3 cursor-pointer flex-grow" onclick="window.open(\'' + item.link + '\', \'_blank\')"><i class="fa-solid ' + fileIcon + ' mt-1 text-lg"></i><div><p class="text-xs font-semibold text-gray-800 leading-tight line-clamp-2">' + item.judul + '</p><p class="text-[10px] text-gray-500 mt-1">' + item.tgl + '</p></div></div></div>';
+                    }); 
+                    html += '</div>';
+                  }); 
+                  html += '</div></div>';
+               });
+            } 
+            html += '</div></div>'; 
+            return html;
+        };
+        
+        let grouped = { "Video": {}, "Audio": {}, "PDF": {} };
+        data.forEach(function(m) {
+            let mainType = "PDF"; if (m.type.toLowerCase().includes('video')) mainType = "Video"; else if (m.type.toLowerCase().includes('audio')) mainType = "Audio";
+            let folderName = m.folder || "Umum"; let subName = m.subjudul || "";
+            if(!grouped[mainType][folderName]) grouped[mainType][folderName] = {}; if(!grouped[mainType][folderName][subName]) grouped[mainType][folderName][subName] = [];
+            grouped[mainType][folderName][subName].push(m);
+        });
+        
+        container.innerHTML = renderCol('Video', grouped['Video'], 'fa-video', 'text-red-500') + renderCol('Audio', grouped['Audio'], 'fa-music', 'text-yellow-500') + renderCol('Dokumen', grouped['PDF'], 'fa-file-pdf', 'text-blue-500');
+    }
+
+    function loadMateri(forceRefresh) {
+      if (forceRefresh === undefined) forceRefresh = false;
+      if (!forceRefresh && cachedMateriData) {
+         renderMateriHTML(cachedMateriData);
+         return; 
+      }
+        
+      const container = document.getElementById('materi-container');
+      if(container) container.innerHTML = '<div class="col-span-full text-center py-10 text-gray-400"><i class="fa-solid fa-spinner fa-spin text-3xl"></i> Memuat materi...</div>';
+      
+      if (typeof google === 'undefined') { 
+         if(container) container.innerHTML = '<div class="text-center text-gray-500 w-full py-8">Preview Mode: Data kosong.</div>'; 
+         return; 
+      }
+      
+      google.script.run
+        .withSuccessHandler(function(data) {
+          cachedMateriData = data; 
+          renderMateriHTML(data);
+        })
+        .withFailureHandler(function(err){
+           if(container) container.innerHTML = '<div class="col-span-full text-center text-red-500 py-8">Gagal memuat: ' + err.message + '</div>';
+        })
+        .getListMateri();
+    }
+
+    function handleJurnal(e) { 
+      e.preventDefault(); 
+      const btn = document.getElementById('btn-jurnal'); 
+      if(btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; btn.disabled = true; }
+      
+      const data = { 
+        bacaAlkitab: document.getElementById('jr-alkitab').checked, 
+        berdoa: document.getElementById('jr-berdoa').checked, 
+        spr: document.getElementById('jr-spr').value, 
+        saa: document.getElementById('jr-saa').value, 
+        menjenguk: document.getElementById('jr-menjenguk').value 
+      };
+      
+      if (typeof google === 'undefined') { 
+         if(btn) { btn.innerHTML = 'Submit Jurnal'; btn.disabled = false; }
+         return; 
+      }
+      
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if(btn) { btn.innerHTML = 'Submit Jurnal'; btn.disabled = false; }
+          if (res.success) { 
+            if(typeof Swal !== 'undefined') Swal.fire('Puji Tuhan!', res.message, 'success'); 
+            document.getElementById('form-jurnal').reset(); 
+          } else {
+            if(typeof Swal !== 'undefined') Swal.fire('Informasi', res.message, 'info');
+          }
+        })
+        .withFailureHandler(function(err){
+          if(btn) { btn.innerHTML = 'Submit Jurnal'; btn.disabled = false; }
+          if(typeof Swal !== 'undefined') Swal.fire('Koneksi Gagal', err.message, 'error');
+        })
+        .submitJurnal(currentUser.idUser, data);
+    }
+    
+    function loadForum() { 
+      const container = document.getElementById('forum-container');
+      if(container) container.innerHTML = '<div class="text-center py-10 text-gray-400"><i class="fa-solid fa-spinner fa-spin text-3xl"></i> Memuat...</div>';
+      if (typeof google === 'undefined') { if(container) container.innerHTML = ''; return; }
+      google.script.run
+        .withSuccessHandler(function(data) {
+          let html = data.length === 0 ? '<div class="text-center text-gray-500 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">Jadilah yang pertama membagikan suplai!</div>' : '';
+          data.forEach(function(f) {
+              let init = f.namaUser.substring(0, 2).toUpperCase();
+              html += '<div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex gap-4"><div class="w-10 h-10 rounded-full bg-sky-100 text-sky-700 font-bold flex items-center justify-center flex-shrink-0">' + init + '</div><div><div class="flex items-baseline gap-2"><h5 class="font-bold text-gray-800">' + f.namaUser + '</h5><span class="text-xs text-gray-400">' + f.waktu + '</span></div><p class="text-gray-600 mt-2 text-sm leading-relaxed">' + f.pesan.replace(/\n/g, '<br>') + '</p></div></div>';
+          }); 
+          if(container) container.innerHTML = html;
+        })
+        .withFailureHandler(function(err){
+          if(container) container.innerHTML = '<div class="text-red-500 p-4 text-center">Gagal memuat forum: ' + err.message + '</div>';
+        })
+        .getForum();
+    }
+    
+    function postForum() { 
+      const txtEl = document.getElementById('forum-text');
+      const txt = txtEl ? txtEl.value.trim() : ""; 
+      if (!txt) { if(typeof Swal !== 'undefined') Swal.fire('Oops', 'Pesan tidak kosong', 'warning'); return; }
+      
+      const btn = document.getElementById('btn-forum'); 
+      if(btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; btn.disabled = true; }
+      
+      if (typeof google === 'undefined') { 
+         if(btn) { btn.innerHTML = 'Posting'; btn.disabled = false; }
+         return; 
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if(btn) { btn.innerHTML = 'Posting'; btn.disabled = false; }
+          if (res.success) { 
+             if(txtEl) txtEl.value = ''; 
+             loadForum(); 
+          } else {
+             if(typeof Swal !== 'undefined') Swal.fire('Gagal', res.message, 'error');
+          }
+        })
+        .withFailureHandler(function(err){
+          if(btn) { btn.innerHTML = 'Posting'; btn.disabled = false; }
+          if(typeof Swal !== 'undefined') Swal.fire('Koneksi Gagal', err.message, 'error');
+        })
+        .postForum(currentUser.idUser, txt);
+    }
+
+    function loadAdminData() {
+      if(typeof Swal !== 'undefined') Swal.fire({ title: 'Memuat Data...', allowOutsideClick: false, didOpen: function() { Swal.showLoading(); }});
+      if (typeof google === 'undefined') { if(typeof Swal !== 'undefined') Swal.close(); return; }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if(typeof Swal !== 'undefined') Swal.close();
+          if(res.success) { renderCharts(res.charts); renderDatatables(res.users); } else if(typeof Swal !== 'undefined') Swal.fire('Error', res.message, 'error');
+        })
+        .withFailureHandler(function(err){
+          if(typeof Swal !== 'undefined') { Swal.close(); Swal.fire('Koneksi Error', err.message, 'error'); }
+        })
+        .getAdminDashboardData();
+    }
+
+    function renderCharts(cData) { 
+      const resetChart = function(id) { if(chartInstances[id]) chartInstances[id].destroy(); };
+      resetChart('chartGender'); chartInstances['chartGender'] = new Chart(document.getElementById('chartGender').getContext('2d'), { type: 'doughnut', data: { labels: Object.keys(cData.gender), datasets: [{ data: Object.values(cData.gender), backgroundColor: ['#0ea5e9', '#84cc16'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } } });
+      resetChart('chartUsia'); chartInstances['chartUsia'] = new Chart(document.getElementById('chartUsia').getContext('2d'), { type: 'bar', data: { labels: Object.keys(cData.usia), datasets: [{ label: 'Jumlah', data: Object.values(cData.usia), backgroundColor: '#0ea5e9', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+      resetChart('chartStatus'); chartInstances['chartStatus'] = new Chart(document.getElementById('chartStatus').getContext('2d'), { type: 'bar', data: { labels: Object.keys(cData.status), datasets: [{ label: 'Jumlah', data: Object.values(cData.status), backgroundColor: '#84cc16', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+    }
+
+    function renderDatatables(usersArray) {
+      if (typeof $ === 'undefined' || !$.fn || !$.fn.dataTable) return;
+      
+      if (!dataTableFilterAdded) {
+          $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+            if (settings.nTable.id !== 'table-users') return true;
+            const elUsia = document.getElementById('filter-usia');
+            const elStatus = document.getElementById('filter-status');
+            const elHall = document.getElementById('filter-hall');
+            
+            const selectedUsia = elUsia ? elUsia.value : "";
+            const selectedStatus = elStatus ? elStatus.value : "";
+            const selectedHall = elHall ? elHall.value : "";
+            
+            const rowKategoriUsia = data[3] || ""; 
+            const rowHall = data[4] || "";         
+            let tempDiv = document.createElement('div');
+            tempDiv.innerHTML = data[5] || "";
+            let plainStatus = tempDiv.textContent.trim();
+            
+            let matchUsia = selectedUsia === "" || selectedUsia === rowKategoriUsia;
+            let matchHall = selectedHall === "" || selectedHall === rowHall;
+            let matchStatus = selectedStatus === "" || selectedStatus === plainStatus;
+            
+            return matchUsia && matchHall && matchStatus;
+          });
+
+          $('#filter-usia, #filter-status, #filter-hall').on('change', function() {
+            if(tableUsersDT) tableUsersDT.draw();
+          });
+          dataTableFilterAdded = true;
+      }
+
+      if ($.fn.DataTable.isDataTable('#table-users')) $('#table-users').DataTable().clear().destroy();
+      tableUsersDT = $('#table-users').DataTable({
+        data: usersArray, responsive: true,
+        // ZETTBOT UPDATE: Penambahan kolom status akun aktif di datatable
+        columns: [
+          { data: 'namaLengkap' }, { data: 'gender' }, { data: 'umur' }, { data: 'kategoriUmur' }, { data: 'hall' },
+          { data: 'status', render: function(data) { let color = data === 'GA' ? 'bg-sky-100 text-sky-800' : (data === 'Pra GA' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'); return '<span class="px-2 py-1 rounded-full text-xs font-semibold ' + color + '">' + data + '</span>'; } }, 
+          { data: 'role' },
+          { data: 'akunAktif', render: function(data) { let color = data === 'Aktif' ? 'bg-green-100 text-green-800' : (data === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'); return '<span class="px-2 py-1 rounded-full text-xs font-semibold ' + color + '">' + (data || 'Aktif') + '</span>'; } },
+          { 
+            data: null, 
+            render: function(data, type, row) { 
+               let isInvalid = !row.fotoUrl || !row.fotoUrl.startsWith('http');
+               let btnFoto = !isInvalid ? '<button onclick="viewUserPhoto(\'' + row.fotoUrl + '\')" class="bg-blue-100 text-blue-600 hover:bg-blue-200 px-3 py-1 rounded-md text-xs font-bold mr-1 transition-colors" title="Lihat Foto"><i class="fa-solid fa-image"></i> Foto</button>' : '<button class="bg-gray-100 text-gray-400 px-3 py-1 rounded-md text-xs font-bold mr-1 cursor-not-allowed" title="Tidak ada foto"><i class="fa-solid fa-image"></i> Foto</button>';
+               return '<div class="flex items-center">' + btnFoto + '<button onclick="editUserAdmin(\'' + row.idUser + '\')" class="bg-amber-100 text-amber-600 hover:bg-amber-200 px-3 py-1 rounded-md text-xs font-bold mr-1 transition-colors" title="Edit Data"><i class="fa-solid fa-pen"></i></button><button onclick="deleteUserAdmin(\'' + row.idUser + '\')" class="bg-red-100 text-red-600 hover:bg-red-200 px-3 py-1 rounded-md text-xs font-bold transition-colors" title="Hapus"><i class="fa-solid fa-trash"></i></button></div>'; 
+            } 
+          }
+        ], language: { search: "Cari Live Nama/Data:", lengthMenu: "Tampil _MENU_", info: "_START_ - _END_ dari _TOTAL_" }
+      });
+    }
+
+    function handleUploadMateri(e) {
+      e.preventDefault(); 
+      const btn = document.getElementById('btn-materi'); 
+      if(btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...'; btn.disabled = true; }
+      
+      const data = { 
+        tipe: document.getElementById('mat-tipe').value, 
+        judul: document.getElementById('mat-judul').value, 
+        link: document.getElementById('mat-link').value, 
+        folder: document.getElementById('mat-folder').value || "Cerita", 
+        subjudul: document.getElementById('mat-subjudul').value || "" 
+      };
+      
+      if (typeof google === 'undefined') { 
+         if(btn) { btn.innerHTML = '<i class="fa-solid fa-upload mr-2"></i>Upload ke Pusat Materi'; btn.disabled = false; }
+         return; 
+      }
+      
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if(btn) { btn.innerHTML = '<i class="fa-solid fa-upload mr-2"></i>Upload ke Pusat Materi'; btn.disabled = false; }
+          if(res.success) { 
+              if(typeof Swal !== 'undefined') Swal.fire('Berhasil', res.message, 'success'); 
+              document.getElementById('form-materi').reset(); 
+              cachedMateriData = null; 
+              loadMateri(true); 
+          } else {
+              if(typeof Swal !== 'undefined') Swal.fire('Gagal', res.message, 'error');
+          }
+        })
+        .withFailureHandler(function(err){
+          if(btn) { btn.innerHTML = '<i class="fa-solid fa-upload mr-2"></i>Upload ke Pusat Materi'; btn.disabled = false; }
+          if(typeof Swal !== 'undefined') Swal.fire('Koneksi Gagal', err.message, 'error');
+        })
+        .addMateriAdmin(data);
+    }
+
+    function renderConfigUI() {
+      let html = ''; const kategoriList = ["Hall", "Status", "Kelas SAA", "Kategori Usia", "Komunitas", "Titik SPGK", "Status SPGK", "Link SPGK Pujian", "Link SPGK Cerita", "Daftar Tugas SPGK"];
+      
+      kategoriList.forEach(function(kat) {
+        let items = globalConfig[kat] || []; let tagsHtml = '';
+        items.forEach(function(item, idx) { tagsHtml += '<span class="config-tag">' + item + ' <button onclick="removeConfig(\'' + kat + '\', ' + idx + ')"><i class="fa-solid fa-xmark"></i></button></span>'; });
+        
+        let placeholder = kat.includes('Link') ? 'https://drive...' : 'Tambah ' + kat + '...';
+        let safeKatId = kat.replace(/\s/g, '');
+        
+        html += '<div class="bg-gray-50 p-5 rounded-xl border border-gray-200"><h4 class="font-bold text-gray-800 mb-3">' + kat + '</h4><div class="mb-3 min-h-[50px] bg-white p-3 rounded-lg border border-gray-100" id="box-' + safeKatId + '">' + (tagsHtml || '<span class="text-xs text-gray-400 italic">Belum ada data</span>') + '</div><div class="flex gap-2"><input type="text" id="input-' + safeKatId + '" placeholder="' + placeholder + '" class="w-full px-3 py-1.5 text-sm border rounded-lg outline-none focus:ring-sky-500"><button onclick="addConfig(\'' + kat + '\')" class="bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold transition"><i class="fa-solid fa-plus"></i></button></div></div>';
+      });
+      
+      const container = document.getElementById('config-panels-container');
+      if(container) container.innerHTML = html;
+    }
+
+    function addConfig(kategori) {
+      const safeKatId = kategori.replace(/\s/g, '');
+      const inputEl = document.getElementById('input-' + safeKatId);
+      const val = inputEl ? inputEl.value.trim() : ""; 
+      if (!val) return;
+      
+      if (!globalConfig[kategori]) globalConfig[kategori] = [];
+      
+      if (kategori.includes("Link SPGK")) {
+          globalConfig[kategori] = [val];
+      } else {
+          if (!globalConfig[kategori].includes(val)) {
+             globalConfig[kategori].push(val); 
+          } else { 
+             if(typeof Swal !== 'undefined') Swal.fire('Oops', 'Data sudah ada', 'warning'); 
+             return; 
+          }
+      }
+      renderConfigUI();
+    }
+    
+    function removeConfig(kategori, index) { 
+       globalConfig[kategori].splice(index, 1); 
+       renderConfigUI(); 
+    }
+
+    function saveConfigToServer() {
+      const btn = document.getElementById('btn-save-config'); 
+      if(btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...'; btn.disabled = true; }
+      
+      if (typeof google === 'undefined') { 
+         if(btn) { btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i>Simpan Perubahan'; btn.disabled = false; }
+         return; 
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if(btn) { btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i>Simpan Perubahan'; btn.disabled = false; }
+          if(res.success) { 
+             if(typeof Swal !== 'undefined') Swal.fire('Tersimpan!', res.message, 'success'); 
+             fetchConfigInitial(); 
+          } else {
+             if(typeof Swal !== 'undefined') Swal.fire('Gagal', res.message, 'error');
+          }
+        })
+        .withFailureHandler(function(err){
+          if(btn) { btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i>Simpan Perubahan'; btn.disabled = false; }
+          if(typeof Swal !== 'undefined') Swal.fire('Koneksi Gagal', err.message, 'error');
+        })
+        .saveConfigData(globalConfig);
+    }
+
+    function viewUserPhoto(url) {
+       if(!url) return;
+       
+       if (!url.startsWith('http')) {
+           if(typeof Swal !== 'undefined') Swal.fire('Info', 'Foto tidak valid atau gagal diupload sebelumnya.', 'info');
+           return;
+       }
+
+       let directUrl = url;
+       const match = url.match(/[-\w]{25,}/);
+       if (match && match[0]) {
+           directUrl = 'https://drive.google.com/thumbnail?id=' + match[0] + '&sz=w1000';
+       }
+       
+       if(typeof Swal !== 'undefined') {
+           Swal.fire({
+             imageUrl: directUrl,
+             imageAlt: 'Foto Profil',
+             confirmButtonText: 'Tutup',
+             confirmButtonColor: '#0ea5e9',
+             customClass: { image: 'rounded-xl max-h-[70vh] object-contain bg-gray-50' },
+             didOpen: function() {
+                const img = Swal.getImage();
+                if(img) {
+                    img.onerror = function() {
+                        img.style.display = 'none';
+                        Swal.showValidationMessage('Gagal memuat foto. Kemungkinan diblokir oleh sistem keamanan Google Drive.');
+                    };
+                }
+             }
+           });
+       } else {
+           window.open(directUrl, '_blank');
+       }
+    }
+
+    function deleteUserAdmin(idUser) {
+       if(typeof Swal === 'undefined') return;
+       Swal.fire({
+         title: 'Hapus Pengguna?',
+         text: "Aksi ini akan menghapus data secara permanen!",
+         icon: 'warning',
+         showCancelButton: true,
+         confirmButtonColor: '#ef4444',
+         cancelButtonColor: '#9ca3af',
+         confirmButtonText: 'Ya, Hapus!',
+         cancelButtonText: 'Batal'
+       }).then(function(result) {
+         if (result.isConfirmed) {
+            Swal.fire({title: 'Menghapus...', didOpen: function() {Swal.showLoading()} });
+            if (typeof google === 'undefined') { Swal.fire('Sukses', 'Preview: User dihapus.', 'success'); return; }
+            google.script.run
+              .withSuccessHandler(function(res) {
+                 if(res.success) { Swal.fire('Terhapus!', res.message, 'success'); loadAdminData(); } 
+                 else Swal.fire('Gagal', res.message, 'error');
+              })
+              .withFailureHandler(function(err){ Swal.fire('Koneksi Error', err.message, 'error'); })
+              .deleteUserAdmin(idUser);
+         }
+       });
+    }
+
+    function editUserAdmin(idUser) {
+       if(typeof Swal !== 'undefined') Swal.fire({title: 'Memuat Data...', allowOutsideClick: false, didOpen: function() {Swal.showLoading()} });
+       if (typeof google === 'undefined') { if(typeof Swal !== 'undefined') Swal.fire('Error', 'Fitur Edit tidak tersedia di mode preview.', 'error'); return; }
+       
+       google.script.run
+         .withSuccessHandler(function(res) {
+            if(typeof Swal !== 'undefined') Swal.close();
+            if(res.success) {
+               const d = res.data;
+               document.getElementById('edit-id-user').value = d.idUser;
+               document.getElementById('edit-role').value = d.role;
+               document.getElementById('edit-nama').value = d.namaLengkap;
+               document.getElementById('edit-panggilan').value = d.namaPanggilan;
+               document.getElementById('edit-gender').value = d.gender;
+               document.getElementById('edit-lahir').value = d.tglLahir;
+               document.getElementById('edit-baptis').value = d.tglBaptis;
+               document.getElementById('edit-hall').value = d.hall;
+               document.getElementById('edit-status').value = d.status;
+               document.getElementById('edit-kelas-saa').value = d.kelasSAA;
+               document.getElementById('edit-komunitas').value = d.komunitas;
+               document.getElementById('edit-titik-spgk').value = d.titikSPGK;
+               document.getElementById('edit-status-spgk').value = d.statusSPGK;
+               document.getElementById('edit-user').value = d.username;
+               document.getElementById('edit-pass').value = ''; 
+               
+               // ZETTBOT UPDATE: Setting value dropdown saat load data
+               if(document.getElementById('edit-akun-aktif')) {
+                   document.getElementById('edit-akun-aktif').value = d.akunAktif || 'Aktif';
+               }
+               // ZETTBOT UPDATE: Setting value Edit No HP
+               if(document.getElementById('edit-hp')) {
+                   document.getElementById('edit-hp').value = d.noHP || '';
+               }
+               
+               base64EditFotoProfile = ""; 
+               const previewImg = document.getElementById('edit-preview-foto');
+               const defaultAvatar = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(d.namaLengkap) + '&background=fef3c7&color=d97706';
+               
+               if (d.fotoUrl && d.fotoUrl.startsWith('http')) {
+                   let directUrl = d.fotoUrl;
+                   const match = d.fotoUrl.match(/[-\w]{25,}/);
+                   if (match) {
+                       directUrl = 'https://drive.google.com/thumbnail?id=' + match[0] + '&sz=w500';
+                   }
+                   if(previewImg) {
+                       previewImg.src = directUrl;
+                       previewImg.onerror = function() {
+                           this.onerror = null; 
+                           this.src = defaultAvatar;
+                       };
+                   }
+               } else {
+                   if(previewImg) previewImg.src = defaultAvatar;
+               }
+               
+               const modal = document.getElementById('modal-edit-user');
+               if(modal) modal.classList.remove('hidden');
+            } else {
+               if(typeof Swal !== 'undefined') Swal.fire('Gagal', res.message, 'error');
+            }
+         })
+         .withFailureHandler(function(err){ 
+            if(typeof Swal !== 'undefined') Swal.fire('Koneksi Error', err.message, 'error'); 
+         })
+         .getUserForEdit(idUser);
+    }
+
+    function handleEditUserSubmit(e) {
+       e.preventDefault();
+       const btn = document.getElementById('btn-submit-edit'); 
+       if(btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...'; btn.disabled = true; }
+       
+       const dataObj = {
+          idUser: document.getElementById('edit-id-user').value,
+          role: document.getElementById('edit-role').value,
+          namaLengkap: document.getElementById('edit-nama').value,
+          namaPanggilan: document.getElementById('edit-panggilan').value,
+          gender: document.getElementById('edit-gender').value,
+          tglLahir: document.getElementById('edit-lahir').value,
+          tglBaptis: document.getElementById('edit-baptis').value,
+          hall: document.getElementById('edit-hall').value,
+          status: document.getElementById('edit-status').value,
+          kelasSAA: document.getElementById('edit-kelas-saa').value,
+          komunitas: document.getElementById('edit-komunitas').value,
+          titikSPGK: document.getElementById('edit-titik-spgk').value,
+          statusSPGK: document.getElementById('edit-status-spgk').value,
+          username: document.getElementById('edit-user').value,
+          password: document.getElementById('edit-pass').value,
+          akunAktif: document.getElementById('edit-akun-aktif') ? document.getElementById('edit-akun-aktif').value : 'Aktif',
+          noHP: document.getElementById('edit-hp') ? document.getElementById('edit-hp').value.trim().replace(/[- ]/g, "") : "",
+          fotoProfile: base64EditFotoProfile
+       };
+
+       google.script.run
+         .withSuccessHandler(function(res) {
+            if(btn) { btn.innerHTML = 'Simpan Perubahan'; btn.disabled = false; }
+            if(res.success) {
+               const modal = document.getElementById('modal-edit-user');
+               if(modal) modal.classList.add('hidden');
+               if(typeof Swal !== 'undefined') Swal.fire('Sukses', res.message, 'success');
+               loadAdminData(); 
+            } else {
+               if(typeof Swal !== 'undefined') Swal.fire('Gagal', res.message, 'error');
+            }
+         })
+         .withFailureHandler(function(err){ 
+            if(btn) { btn.innerHTML = 'Simpan Perubahan'; btn.disabled = false; }
+            if(typeof Swal !== 'undefined') Swal.fire('Koneksi Error', err.message, 'error'); 
+         })
+         .updateUserAdmin(dataObj);
+    }
+
+  </script>
+</body>
+</html>
